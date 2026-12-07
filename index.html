@@ -1,13 +1,13 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Beat Sequencer</title>
-    <link rel="icon" href="/images/headphones.png" type="image/png">
+    <link rel="icon" href="/images/headphones.png" type="image/png" />
     <link rel="stylesheet" href="./src/styles.css" />
     <link
-      rel="stylesheet" 
+      rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
     />
     <script src="https://cdn.jsdelivr.net/npm/tone@14.7.77/build/Tone.min.js"></script>
@@ -21,7 +21,7 @@
         <div class="loader"></div>
         <p>Een moment geduld a.u.b., audio wordt geladen...</p>
       </div>
- 
+
       <div class="main-layout">
         <div id="noteCanvasContainer"></div>
         <div class="sidebar-wrapper">
@@ -50,136 +50,172 @@
               </div>
             </div>
 
-            <label for="bpmSlider">BPM: <span id="bpmValue">100</span></label>
+            <div class="beat-file-container">
+              <button id="btnSaveBeat" title="Save your beat as a file">
+                <i class="fas fa-floppy-disk icon-file"></i> Save
+              </button>
+              <button id="btnOpenBeat" title="Open a saved beat file">
+                <i class="fas fa-folder-open icon-file"></i> Open
+              </button>
+              <input
+                type="file"
+                id="beatFileInput"
+                accept=".json,application/json"
+                hidden
+              />
+            </div>
+
+            <div class="grid-length-container">
+              <label for="gridLength">Grid length:</label>
+              <select id="gridLength">
+                <option value="32" selected>32 steps</option>
+                <option value="64">64 steps</option>
+                <option value="128">128 steps</option>
+                <option value="256">256 steps</option>
+                <option value="512">512 steps</option>
+              </select>
+            </div>
+
+            <label for="bpmSlider">BPM: <span id="bpmValue">120</span></label>
             <input
               type="range"
               id="bpmSlider"
-              min="60"
-              max="140"
-              value="100"
+              min="80"
+              max="160"
+              value="120"
               step="1"
             />
 
-            <label for="volumeSlider"
-              >Volume: <span id="volumeValue">50%</span></label
-            >
-            <input
-              type="range"
-              id="volumeSlider"
-              min="0"
-              max="100"
-              value="50"
-            />
+            <div class="loop-end-container">
+              <label for="loopEndInput">Loop end (step):</label>
+              <input
+                type="number"
+                id="loopEndInput"
+                min="1"
+                max="32"
+                step="1"
+                value="32"
+              />
+            </div>
 
             <div class="loop_container">
               <input
-              type="range"
-              id="loopCount"
-              min="1"
-              max="16"
-              step="1"
-              value="1"
-            />
-            <label for="loopCount">
-              Duration: <span id="loopValue">1 loop</span>
-            </label>
+                type="range"
+                id="loopCount"
+                min="1"
+                max="16"
+                step="1"
+                value="1"
+              />
+              <label for="loopCount">
+                Duration: <span id="loopValue">1 loop</span>
+              </label>
               <button id="recordDownloadBtn">📥 Download Beat</button>
             </div>
           </div>
         </div>
 
         <div class="sequencer">
-          <div class="sequencer-container all-steps-container">
-            <div class="rhythm-section">
-              <div class="sounds sounds-labels label-column">
-                <button class="drum-label" data-sound="snare">Snare</button>
-                <button class="drum-label" data-sound="openhihat">
-                  HiHat (Open)
-                </button>
-                <button class="drum-label" data-sound="hihat">
-                  HiHat (Closed)
-                </button>
-                <button class="drum-label" data-sound="cymbal">Cymbal</button>
-                <button class="drum-label" data-sound="tom">Tom</button>
-                <button class="drum-label" data-sound="kick">Kick</button>
-              </div>
-              <div class="steps">
-                <div class="row" data-sound="snare"></div>
-                <div class="row" data-sound="openhihat"></div>
-                <div class="row" data-sound="hihat"></div>
-                <div class="row" data-sound="cymbal"></div>
-                <div class="row" data-sound="tom"></div>
-                <div class="row" data-sound="kick"></div>
-              </div>
-              <div class="instrument-icon-column">
-                <div class="instrument-icon" data-tooltip="Drums">
-                  <i class="fas fa-music"></i>
-                </div>
+          <!-- Staat buiten .sequencer-scroll zodat hij sticky kan blijven bij verticaal scrollen.
+               Positie en breedte worden door JS gelijk gehouden met het grid (updatePlayheadBar). -->
+          <div class="playhead-bar">
+            <div class="playhead-container">
+              <div class="playhead-numbers"></div>
+              <div class="playhead-track">
+                <div class="loop-end-marker" title="Loop-eindpunt"></div>
+                <div class="playhead-handle"></div>
               </div>
             </div>
-
-            <div class="melody-section">
-              <div class="melody-labels label-column">
-                <button class="note-label" data-note="C6">C6</button>
-                <button class="note-label" data-note="B5">B5</button>
-                <button class="note-label" data-note="A5">A5</button>
-                <button class="note-label" data-note="G5">G5</button>
-                <button class="note-label" data-note="F5">F5</button>
-                <button class="note-label" data-note="E5">E5</button>
-                <button class="note-label" data-note="D5">D5</button>
-                <button class="note-label" data-note="C5">C5</button>
-                <button class="note-label" data-note="B4">B4</button>
-                <button class="note-label" data-note="A4">A4</button>
-                <button class="note-label" data-note="G4">G4</button>
-                <button class="note-label" data-note="F4">F4</button>
-                <button class="note-label" data-note="E4">E4</button>
-                <button class="note-label" data-note="D4">D4</button>
-                <button class="note-label" data-note="C4">C4</button>
-              </div>
-              <div class="melody-steps"></div>
-              <div class="instrument-icon-column">
-                <div class="instrument-icon" data-tooltip="Piano">
-                  <i class="fas fa-music"></i>
+          </div>
+          <div class="sequencer-scroll">
+            <div class="sequencer-container all-steps-container">
+              <div class="rhythm-section">
+                <div class="sounds sounds-labels label-column">
+                  <button class="drum-label" data-sound="snare">Snare</button>
+                  <button class="drum-label" data-sound="openhihat">
+                    HiHat (Open)
+                  </button>
+                  <button class="drum-label" data-sound="hihat">
+                    HiHat (Closed)
+                  </button>
+                  <button class="drum-label" data-sound="cymbal">Cymbal</button>
+                  <button class="drum-label" data-sound="tom">Tom</button>
+                  <button class="drum-label" data-sound="kick">Kick</button>
+                </div>
+                <div class="steps"></div>
+                <div class="instrument-icon-column">
+                  <div class="instrument-icon" data-tooltip="Drums">
+                    <i class="fas fa-music"></i>
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <div class="piano-chord-section">
-              <div class="piano-chord-labels label-column">
-                <button class="chord-label" data-chord="Am">Am</button>
-                <button class="chord-label" data-chord="G">G</button>
-                <button class="chord-label" data-chord="F">F</button>
-                <button class="chord-label" data-chord="D">D</button>
-                <button class="chord-label" data-chord="C">C</button>
-              </div>
-              <div class="piano-chord-steps"></div>
-              <div class="instrument-icon-column">
-                <div class="instrument-icon" data-tooltip="Piano Chords">
-                  <i class="fas fa-music"></i>
+              <div class="melody-section">
+                <div class="melody-labels label-column">
+                  <button class="note-label" data-note="C6">C6</button>
+                  <button class="note-label" data-note="B5">B5</button>
+                  <button class="note-label" data-note="A5">A5</button>
+                  <button class="note-label" data-note="G5">G5</button>
+                  <button class="note-label" data-note="F5">F5</button>
+                  <button class="note-label" data-note="E5">E5</button>
+                  <button class="note-label" data-note="D5">D5</button>
+                  <button class="note-label" data-note="C5">C5</button>
+                  <button class="note-label" data-note="B4">B4</button>
+                  <button class="note-label" data-note="A4">A4</button>
+                  <button class="note-label" data-note="G4">G4</button>
+                  <button class="note-label" data-note="F4">F4</button>
+                  <button class="note-label" data-note="E4">E4</button>
+                  <button class="note-label" data-note="D4">D4</button>
+                  <button class="note-label" data-note="C4">C4</button>
+                </div>
+                <div class="melody-steps"></div>
+                <div class="instrument-icon-column">
+                  <div class="instrument-icon" data-tooltip="Piano">
+                    <i class="fas fa-music"></i>
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <div class="bass-section">
-              <div class="bass-labels label-column">
-                <button class="bass-note-label" data-note="G3">G3</button>
-                <button class="bass-note-label" data-note="D3">D3</button>
-                <button class="bass-note-label" data-note="C3">C3</button>
-                <button class="bass-note-label" data-note="A2">A2</button>
-                <button class="bass-note-label" data-note="E2">E2</button>
+              <div class="piano-chord-section">
+                <div class="piano-chord-labels label-column">
+                  <button class="chord-label" data-chord="Am">Am</button>
+                  <button class="chord-label" data-chord="G">G</button>
+                  <button class="chord-label" data-chord="F">F</button>
+                  <button class="chord-label" data-chord="D">D</button>
+                  <button class="chord-label" data-chord="C">C</button>
+                </div>
+                <div class="piano-chord-steps"></div>
+                <div class="instrument-icon-column">
+                  <div class="instrument-icon" data-tooltip="Piano Chords">
+                    <i class="fas fa-music"></i>
+                  </div>
+                </div>
               </div>
-              <div class="bass-steps"></div>
-              <div class="instrument-icon-column">
-                <div class="instrument-icon" data-tooltip="Bass Guitar">
-                  <i class="fas fa-music"></i>
+
+              <div class="bass-section">
+                <div class="bass-labels label-column">
+                  <button class="bass-note-label" data-note="G3">G3</button>
+                  <button class="bass-note-label" data-note="D3">D3</button>
+                  <button class="bass-note-label" data-note="C3">C3</button>
+                  <button class="bass-note-label" data-note="A2">A2</button>
+                  <button class="bass-note-label" data-note="E2">E2</button>
+                </div>
+                <div class="bass-steps"></div>
+                <div class="instrument-icon-column">
+                  <div class="instrument-icon" data-tooltip="Bass Guitar">
+                    <i class="fas fa-music"></i>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
+          <div class="fixed-sequencer-scrollbar">
+            <div class="fixed-sequencer-scrollbar-content"></div>
+          </div>
         </div>
       </div>
     </div>
-      <script type="module" src="./src/main.js"></script>
-      <script type="module" src="./src/3d.js"></script>
+    <script type="module" src="./src/main.js"></script>
+    <script type="module" src="./src/3d.js"></script>
   </body>
 </html>

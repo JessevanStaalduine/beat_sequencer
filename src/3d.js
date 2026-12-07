@@ -57,7 +57,7 @@ function animate() {
   requestAnimationFrame(animate);
 
   const bpmSlider = document.getElementById('bpmSlider');
-  const bpm = bpmSlider ? parseInt(bpmSlider.value) : 120; // fallback = 40 BPM
+  const bpm = bpmSlider ? parseInt(bpmSlider.value) : 120; // fallback als de slider er niet is
   const rotationSpeed = bpm / 3000; // experimenteer met deze deling voor juiste snelheid
 
   if (model) model.rotation.y += rotationSpeed;

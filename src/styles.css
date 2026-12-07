@@ -127,7 +127,7 @@ html, body {
   height: 100vh;
   display: flex;
   align-items: center;
-  padding-top: 15vh;
+  padding-top: 18vh;
   padding-bottom: 5vh;
   box-sizing: border-box;
   position: sticky;
@@ -151,7 +151,7 @@ html, body {
   color: white;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 4px;
   z-index: 100;
 }
 
@@ -159,7 +159,8 @@ html, body {
 .icon-pause,
 .icon-stop,
 .icon-reset,
-.icon-preset {
+.icon-preset,
+.icon-file {
   color: rgb(175, 0, 0);
   margin-right: 2px;
 }
@@ -168,9 +169,10 @@ html, body {
   -webkit-appearance: none;
   appearance: none;
   width: 80%;
-  margin-bottom: 10px;
+  margin: 0 auto;
+  margin-bottom: 5px;
   height: 6px;
-  padding: 8px;
+  padding: 6px;
   background-color: rgba(31, 31, 31, 1);
   border: 1px solid #444;
   border-radius: 5px;
@@ -228,7 +230,7 @@ html, body {
 }
 
 .sidebar label {
-  margin-top: 10px;
+  margin-top: 5px;
 }
 
 .sidebar span {
@@ -302,6 +304,36 @@ html, body {
   transform: rotate(180deg);
 }
 
+/* Save en Open naast elkaar, zodat ze samen maar één rij in de zijbalk kosten */
+.beat-file-container {
+  display: flex;
+  gap: 4px;
+}
+
+.beat-file-container button {
+  flex: 1;
+  padding: 7px 4px;
+}
+
+.grid-length-container {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+#gridLength {
+  padding: 2px;
+  background-color: rgba(31, 31, 31, 0.7);
+  color: white;
+  border-radius: 4px;
+  border: 1px solid var(--accent-color);
+}
+
+#gridLength option {
+  color: white;
+  background-color: #1f1f1f;
+}
+
 .loop_container {
   border: 4px ridge rgba(0,0,0,0.2);
   box-shadow: 0 0 4px inset rgba(205, 0, 0, 0.797);
@@ -327,19 +359,137 @@ html, body {
 }
 
 .sequencer {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    flex-direction: column;
+    align-items: stretch;
+    font-family: sans-serif;
+    margin-top: 5px;
+}
+
+.sequencer-scroll {
+    width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+}
+
+.fixed-sequencer-scrollbar {
+    position: fixed;
+    bottom: 0;
+    height: 18px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    z-index: 1000;
+}
+
+.fixed-sequencer-scrollbar-content {
+    height: 1px;
+}
+
+/* Playhead bediening */
+.playhead-bar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  overflow: hidden; /* clip-path en breedte worden door JS gezet */
+  background-color: #1f1f24;
+  box-shadow: 0 4px 6px -2px rgba(0, 0, 0, 0.6);
+}
+
+.playhead-container {
+  /* breedte en translateX worden door JS gelijkgetrokken met het grid */
   display: flex;
-  width: fit-content;
-  margin: 0 auto;
   flex-direction: column;
-  align-items: center;
-  font-family: sans-serif;
-  margin-top: 5px;
+  padding: 4px 0 10px;
+  box-sizing: border-box;
+}
+
+/* Stepnummers boven de track (per 8 steps); posities worden door JS gezet */
+.playhead-numbers {
+  position: relative;
+  height: 16px;
+  margin-bottom: 2px;
+  pointer-events: none;
+  user-select: none;
+}
+
+.playhead-numbers span {
+  position: absolute;
+  top: 0;
+  width: 30px; /* = STEP_WIDTH in main.js */
+  text-align: center;
+  font-size: 11px;
+  line-height: 16px;
+  color: #aaa;
+}
+
+/* Groene stip op het einde van de loop */
+.loop-end-marker {
+  position: absolute;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  background-color: #2ecc71;
+  border: 2px solid #222;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  display: none; /* JS toont hem zodra er een eindpunt is ingesteld */
+  z-index: 4;
+}
+
+.loop-end-container {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+#loopEndInput {
+  padding: 2px 4px;
+  background-color: rgba(31, 31, 31, 0.7);
+  color: white;
+  border-radius: 4px;
+  border: 1px solid var(--accent-color);
+}
+
+.playhead-track {
+  position: relative;
+  width: 100%;
+  height: 12px;
+  background-color: #444;
+  border-radius: 6px;
+  cursor: pointer;
+  touch-action: none; /* sleep op touchscreens scrollt de pagina niet */
+  user-select: none;
+}
+
+.playhead-handle {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 16px;
+  height: 16px;
+  background-color: var(--step-line-color);
+  border: 2px solid #222;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  cursor: grab;
+  z-index: 5;
+}
+
+.playhead-handle:active {
+  cursor: grabbing;
 }
 
 .sequencer-container {
   display: flex;
   width: fit-content;          /* houdt alles compact */
-  margin: 0 auto;              /* centreert binnen de wrapper */
+  margin: 0 auto;
+  padding-top: 10px;
+  box-sizing: border-box;            /* centreert binnen de wrapper */
   flex-direction: column;
   align-items: center;
   justify-content: center;
@@ -352,6 +502,11 @@ html, body {
   display: flex;
   align-items: center;
   height: 100%;
+
+    position: sticky;
+    right: 0;
+    z-index: 20;
+    flex-shrink: 0;
 }
 
 .instrument-icon {
@@ -380,7 +535,7 @@ html, body {
   padding: 4px 8px;
   border-radius: 4px;
   font-size: 50px;
-  z-index: 800;
+  z-index: 100;
   display: none;
   max-width: 850px;
 }
@@ -399,6 +554,12 @@ html, body {
 }
 
 .label-column {
+  width: 130px;
+    position: sticky;
+    left: 0;
+    z-index: 20;
+    flex-shrink: 0;
+    background-color: var(--panel-color);
   box-shadow: inset -4px 0 6px -2px rgba(255, 175, 175, 0.7),
               inset 4px 0 6px -2px rgba(255, 175, 175, 0.7);
   border-top-right-radius: 6px;
@@ -456,7 +617,7 @@ html, body {
 .piano-chord-steps .row,
 .bass-steps .row {
   display: grid;
-  grid-template-columns: repeat(32, 30px);
+  grid-template-columns: repeat(var(--total-steps, 32), 30px);
   grid-gap: 5px;
   margin-bottom: 5px;
 }
@@ -466,7 +627,7 @@ html, body {
   width: 30px; 
   height: 30px;
   display: inline-block;
-  margin: 0 2px;
+  margin: 0 0px;
   border-radius: 4px;
   cursor: pointer;
   transition: background 0.2s ease;
@@ -546,11 +707,6 @@ html, body {
   background-color: var(--step-line-color);
   pointer-events: none;
   z-index: 10;
-}
-
-.label-column {
-  width: 130px;
-  flex-shrink: 0;
 }
 
 button[class$="-label"] {
